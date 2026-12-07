@@ -24,10 +24,16 @@ public class JwtService {
         this.expirationMillis = expirationMillis;
     }
 
-    public String generateToken(UserDetails user) {
+    public String generateToken(UserDetails userDetails) {
+        CustomUserDetails user = (CustomUserDetails) userDetails;
         Instant now = Instant.now();
-        return Jwts.builder().subject(user.getUsername()).issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusMillis(expirationMillis))).signWith(key).compact();
+        return Jwts.builder()
+                .subject(user.getPublicId().toString())
+                .claim("username", user.getUsername())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusMillis(expirationMillis)))
+                .signWith(key)
+                .compact();
     }
 
     public String extractUsername(String token) { return claims(token).getSubject(); }
